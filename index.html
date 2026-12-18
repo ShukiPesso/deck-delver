@@ -619,7 +619,7 @@ $('#snext').addEventListener('click',()=>{if(sIdx>=t('story').length-1)endStory(
 $('#sback').addEventListener('click',()=>sGo(Math.max(0,sIdx-1)));
 $('#sskip').addEventListener('click',()=>endStory(false));
 addEventListener('keydown',e=>{if(!$('#story').classList.contains('on'))return;const rtl=document.documentElement.dir==='rtl';
-  if(e.key==='ArrowRight')sGo(rtl?Math.max(0,sIdx-1):Math.min(4,sIdx+1));if(e.key==='ArrowLeft')sGo(rtl?Math.min(4,sIdx+1):Math.max(0,sIdx-1));if(e.key==='Escape')endStory(false)});
+  if(e.key==='ArrowRight')sGo(rtl?Math.max(0,sIdx-1):Math.min(t('story').length-1,sIdx+1));if(e.key==='ArrowLeft')sGo(rtl?Math.min(t('story').length-1,sIdx+1):Math.max(0,sIdx-1));if(e.key==='Escape')endStory(false)});
 
 /* ---------- boot ---------- */
 function start(d){
