@@ -4,7 +4,7 @@ A solo dungeon-crawl card game for your phone, played with a regular 44-card dec
 Black cards are monsters, diamonds are weapons and hearts are health potions.
 Face rooms of four cards, pick three, wield weapons that wear down, and try to escape the dungeon alive.
 
-**Play it in your browser:** see the GitHub Pages link in this repository's About section.
+**Play it in your browser:** https://shukipesso.github.io/deck-delver/
 
 ## Features
 
