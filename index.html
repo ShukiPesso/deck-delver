@@ -46,7 +46,7 @@ header h1 b{color:var(--acc);font-weight:400}
 @media (min-width:640px){#room{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,720px,calc((100dvh - 360px) * 2.86 + 36px))}}
 .card,.slot{aspect-ratio:5/7;border-radius:11px;width:100%}
 .slot{border:2px dashed #ffffff22}
-.card{position:relative;display:block;padding:0;border:0;background:var(--card);color:var(--cink);box-shadow:0 6px 0 #0006,inset 0 0 0 2px #fff,inset 0 0 0 5px #e7dcc6;transition:transform .15s}
+.card{container-type:inline-size;position:relative;display:block;padding:0;border:0;background:var(--card);color:var(--cink);box-shadow:0 6px 0 #0006,inset 0 0 0 2px #fff,inset 0 0 0 5px #e7dcc6;transition:transform .15s}
 .card:active{transform:translateY(3px) scale(.98)}
 .card.new{animation:deal .35s ease-out both}
 @keyframes deal{from{opacity:0;transform:translateY(-30px) rotate(-6deg)}}
@@ -55,7 +55,7 @@ header h1 b{color:var(--acc);font-weight:400}
 .rd{color:var(--red)}
 .art{position:absolute;inset:17% 14% 23%}
 .art svg{width:100%;height:100%}
-.tag{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;color:#fff;border-radius:20px;padding:1px 9px;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.tag{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap;font-size:min(13px,11cqw);font-weight:700;color:#fff;border-radius:20px;padding:1px .5em;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .k-mon .tag{background:var(--mon)}.k-wep .tag{background:var(--wep)}.k-pot .tag{background:var(--pot)}
 .card.dead .tag{background:#6b1020}
 #bar2{display:flex;gap:10px;align-items:center;width:min(100%,560px)}
