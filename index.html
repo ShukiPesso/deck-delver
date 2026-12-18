@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Deck Delver</title>
-<meta name="claude:search" content="Deck Delver is a solo dungeon-crawl card game for phones, played with a regular 44-card deck: black cards are monsters, diamonds are weapons and hearts are health potions. You face rooms of four cards, choose three, avoid rooms, wield weapons and try to escape alive with the highest score. It has a dark torchlit dungeon look, illustrated cards, a rules page with interactive examples, an optional step-by-step guide, and English, Hebrew, French, Spanish and Italian versions. It follows the rules of Scoundrel, a roguelike solitaire card game.">
+<meta name="claude:search" content="Deck Delver is a solo dungeon-crawl card game for phones, played with a regular 44-card deck: black cards are monsters, diamonds are weapons and hearts are health potions. You face rooms of four cards, choose three, avoid rooms, wield weapons and try to escape alive with the highest score. It opens with a language choice and an illustrated story, has a dark torchlit dungeon look, illustrated cards, a rules page with interactive examples, an optional step-by-step guide, and English, Hebrew, French, Spanish and Italian versions. It follows the rules of Scoundrel, a roguelike solitaire card game.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -166,6 +166,34 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .cta .btn{width:auto;justify-content:center}
 footer{font-size:14px;color:var(--dim)}
+/* ---------- language picker & story ---------- */
+.full{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#3b2a5e,#140f24 75%) #140f24;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.full.on{display:flex}
+#langpick{align-items:center;justify-content:center;gap:14px;overflow:auto}
+#langpick .logo{font:400 clamp(44px,13vw,64px)/1 'Pirata One',serif;color:var(--ink);text-align:center}
+#langpick .logo b{color:var(--acc);font-weight:400}
+#langpick .fan{padding:6px 0 14px;width:min(100%,340px)}
+#langpick h2{font-size:26px;color:var(--dim);text-align:center}
+#lpl{display:grid;gap:10px;width:min(100%,380px)}
+#lpl .btn{justify-content:space-between;font-size:20px;min-height:58px}
+#lpl .btn small{font-size:14px;opacity:.7}
+#story .top{display:flex;justify-content:flex-end}
+#strack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+#strack::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px 4px;text-align:center;overflow-y:auto}
+.slide .pic{width:min(100%,460px);height:min(42vh,320px);display:flex;align-items:center;justify-content:center;gap:3%;direction:ltr}
+.slide .pic svg.scene{width:100%;height:100%}
+.slide .pic .card{width:min(23%,104px);flex:none;pointer-events:none}
+.slide .pic .card:nth-child(odd){transform:rotate(-5deg)}.slide .pic .card:nth-child(even){transform:rotate(5deg) translateY(10px)}
+.slide .pic .card.ghost{opacity:.35;filter:grayscale(1)}
+.slide h2{font-size:clamp(32px,8.5vw,46px);color:var(--ink);max-width:560px}
+.slide p{font-size:18px;line-height:1.6;color:var(--dim);max-width:34em;margin:0}
+.snav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding-top:10px}
+.snav .btn{width:auto;justify-content:center;min-width:110px}
+#snext{justify-self:end}
+.dots{display:flex;gap:8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff33}
+.dots i.on{background:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -226,6 +254,19 @@ footer{font-size:14px;color:var(--dim)}
   <h3 data-i="res_t"></h3><p id="resp"></p>
   <div class="opts"><button class="btn c" id="rescont" data-i="res_c"></button><button class="btn alt c" id="resnew" data-i="res_n"></button></div>
 </div></div>
+
+<div class="full" id="langpick" role="dialog" aria-modal="true" aria-labelledby="lph">
+  <div class="logo" dir="ltr">Deck <b>Delver</b></div>
+  <div class="fan" id="lpfan"></div>
+  <h2 id="lph"></h2>
+  <div id="lpl"></div>
+</div>
+
+<div class="full" id="story" role="dialog" aria-modal="true">
+  <div class="top"><button class="ib" id="sskip"></button></div>
+  <div id="strack"></div>
+  <div class="snav"><button class="btn alt" id="sback"></button><div class="dots" id="sdots"></div><button class="btn" id="snext"></button></div>
+</div>
 
 <script src="i18n.js"></script>
 <script>
@@ -440,7 +481,7 @@ function rulesHTML(){
   </div></div>
   <section class="band"><div class="wrap hero">
     <div><h2>${d('hero_h')}</h2><p>${d('hero_p')}</p>
-      <div class="cta"><button class="btn c" data-guided="1">${d('guided')}</button><button class="btn alt c" data-go="play">${d('back2')}</button></div></div>
+      <div class="cta"><button class="btn c" data-guided="1">${d('guided')}</button><button class="btn alt c" data-story="1">${d('s_read')}</button><button class="btn alt c" data-go="play">${d('back2')}</button></div></div>
     <div class="fan">${[{s:'S',r:12},{s:'D',r:7},{s:'H',r:9}].map((c,i)=>cardHTML(c,i)).join('')}</div>
   </div></section>
   <section class="band sec" id="r-deck"><div class="wrap">
@@ -505,6 +546,7 @@ $('#rules').addEventListener('click',e=>{
   const a=e.target.closest('.scroll a');if(a){e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});return}
   if(e.target.closest('[data-go]')){location.hash='play';return}
   if(e.target.closest('[data-lang]')){langSheet();return}
+  if(e.target.closest('[data-story]')){showStory(null);return}
   if(e.target.closest('[data-guided]')){coachQ=[];newGame(true);location.hash='play';go('play');after();return}
   const b=e.target.closest('.dc');if(!b)return;
   document.querySelectorAll('.dc.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
@@ -532,6 +574,53 @@ function route(){const h=location.hash.slice(1);if(h==='rules'||h.startsWith('r-
 addEventListener('hashchange',route);
 $('#rulesb').addEventListener('click',()=>{location.hash='rules'});
 
+/* ---------- first visit: language picker, then story ---------- */
+const SCENE=`<svg class="scene" viewBox="0 0 320 240" aria-hidden="true"><defs><radialGradient id="tg"><stop offset="0" stop-color="#ffb36b" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/></radialGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05030b"/><stop offset="1" stop-color="#1a1230"/></linearGradient></defs>
+<rect width="320" height="240" rx="18" fill="#2a2346"/>
+<g fill="#33295a">${[0,1,2,3,4,5].map(r=>[0,1,2,3,4,5,6].map(c=>`<rect x="${c*48-(r%2?24:0)+2}" y="${r*40+2}" width="44" height="36" rx="5"/>`).join('')).join('')}</g>
+<path d="M92 240V118a68 68 0 0 1 136 0v122z" fill="url(#dk)"/>
+<path d="M92 240V118a68 68 0 0 1 136 0v122" fill="none" stroke="#4b3a7a" stroke-width="16"/>
+<g fill="#ffffff10"><rect x="118" y="212" width="84" height="10"/><rect x="126" y="196" width="68" height="8" opacity=".7"/><rect x="134" y="182" width="52" height="6" opacity=".5"/></g>
+<g fill="#ffd36b"><circle cx="146" cy="150" r="2.4"/><circle cx="158" cy="150" r="2.4"/></g><g fill="#ff7a4d" opacity=".8"><circle cx="186" cy="132" r="1.8"/><circle cx="195" cy="132" r="1.8"/></g>
+${[48,272].map(x=>`<circle cx="${x}" cy="96" r="46" fill="url(#tg)"/><rect x="${x-4}" y="100" width="8" height="36" rx="3" fill="#7a4a2a"/><rect x="${x-12}" y="132" width="24" height="6" rx="2" fill="#4b3a2a"/><path d="M${x} 68c8 10 13 16 9 26a9 9 0 0 1-18 0c-3-10 3-16 9-26z" fill="#ff7a4d"/><path d="M${x} 80c4 6 6 9 4 14a4 4 0 0 1-8 0c-1-5 1-8 4-14z" fill="#ffd36b"/>`).join('')}
+<rect y="224" width="320" height="16" fill="#1c1730"/></svg>`;
+const picCard=(c,cls='')=>`<div class="card k-${kind(c)} ${cls}">${corner(c)}<span class="art">${art(c)}</span><span class="tag">${tagTxt(c)}</span></div>`;
+const PICS=[()=>SCENE,
+  ()=>[{s:'C',r:4},{s:'S',r:9},{s:'C',r:12},{s:'S',r:14}].map(c=>picCard(c)).join(''),
+  ()=>[{s:'D',r:3},{s:'D',r:6},{s:'D',r:10}].map(c=>picCard(c)).join(''),
+  ()=>picCard({s:'H',r:9})+picCard({s:'H',r:4},'ghost')+picCard({s:'H',r:6},'ghost'),
+  ()=>[{s:'S',r:8},{s:'D',r:5},{s:'H',r:7},{s:'C',r:11}].map((c,i)=>picCard(c,i===3?'ghost':'')).join('')];
+let storyDone=null,sIdx=0;
+function showLangPick(next){
+  $('#lpfan').innerHTML=[{s:'S',r:12},{s:'D',r:7},{s:'H',r:9}].map((c,i)=>picCard(c)).join('');
+  $('#lph').textContent=t('lp_t');
+  $('#lpl').innerHTML=LANGS.map(([c,n])=>`<button class="btn ${c===lang?'':'alt'}" data-l="${c}" lang="${c}" dir="${c==='he'?'rtl':'ltr'}"><span>${n}</span><small>${c.toUpperCase()}</small></button>`).join('');
+  $('#lpl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;ls.set('lang',lang);applyLang();$('#langpick').classList.remove('on');next&&next()};
+  $('#langpick').classList.add('on');$('#lpl .btn').focus();
+}
+function showStory(done){
+  storyDone=done;sIdx=0;
+  $('#sskip').textContent=t('s_skip');$('#sback').textContent=t('s_back');
+  $('#strack').innerHTML=t('story').map((x,i)=>`<section class="slide" aria-roledescription="slide"><div class="pic">${PICS[i]()}</div><h2>${x[0]}</h2><p>${x[1]}</p></section>`).join('');
+  $('#sdots').innerHTML=t('story').map(()=>'<i></i>').join('');
+  $('#story').classList.add('on');$('#strack').scrollLeft=0;sUpd();$('#snext').focus();
+}
+function sUpd(){
+  const tr=$('#strack');sIdx=Math.round(Math.abs(tr.scrollLeft)/Math.max(1,tr.clientWidth));
+  const n=t('story').length;
+  document.querySelectorAll('#sdots i').forEach((d,i)=>d.classList.toggle('on',i===sIdx));
+  $('#sback').style.visibility=sIdx?'visible':'hidden';
+  $('#snext').textContent=sIdx>=n-1?t('s_go'):t('s_next');
+}
+function sGo(i){const s=document.querySelectorAll('#strack .slide')[i];if(s){s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});sIdx=i;setTimeout(sUpd,350)}}
+function endStory(play){ls.set('storySeen',true);$('#story').classList.remove('on');const d=storyDone;storyDone=null;if(play&&location.hash.slice(1)!=='play'&&view!=='play')location.hash='play';d&&d()}
+$('#strack').addEventListener('scroll',()=>{clearTimeout(sUpd.t);sUpd.t=setTimeout(sUpd,60)});
+$('#snext').addEventListener('click',()=>{if(sIdx>=t('story').length-1)endStory(true);else sGo(sIdx+1)});
+$('#sback').addEventListener('click',()=>sGo(Math.max(0,sIdx-1)));
+$('#sskip').addEventListener('click',()=>endStory(false));
+addEventListener('keydown',e=>{if(!$('#story').classList.contains('on'))return;const rtl=document.documentElement.dir==='rtl';
+  if(e.key==='ArrowRight')sGo(rtl?Math.max(0,sIdx-1):Math.min(4,sIdx+1));if(e.key==='ArrowLeft')sGo(rtl?Math.min(4,sIdx+1):Math.max(0,sIdx-1));if(e.key==='Escape')endStory(false)});
+
 /* ---------- boot ---------- */
 function start(d){
   const saved=(d&&d.G)||ls.get('game',null);
@@ -539,9 +628,14 @@ function start(d){
   else newGame(!ls.get('played',false));
   applyLang();
   view='';route();
-  const resumable=!(d&&d.G)&&saved&&!G.over&&(G.rooms>1||G.faced>0);
-  if(resumable&&view==='play'){$('#resp').innerHTML=t('res_p',G.hp,G.deck.length+roomCards().length,G.rooms);$('#resume').classList.add('on');$('#rescont').focus()}
-  else if(view==='play'){if(G.over)showEnd();else coachCheck()}
+  const fresh=!(d&&d.G);
+  const resumable=fresh&&saved&&!G.over&&(G.rooms>1||G.faced>0);
+  const go0=()=>{if(view!=='play')return;
+    if(resumable){$('#resp').innerHTML=t('res_p',G.hp,G.deck.length+roomCards().length,G.rooms);$('#resume').classList.add('on');$('#rescont').focus()}
+    else if(G.over)showEnd();else coachCheck()};
+  if(fresh&&!ls.get('lang',null))showLangPick(()=>showStory(go0));
+  else if(fresh&&!ls.get('storySeen',false))showStory(go0);
+  else go0();
 }
 $('#rescont').addEventListener('click',()=>{$('#resume').classList.remove('on');coachCheck()});
 $('#resnew').addEventListener('click',()=>{$('#resume').classList.remove('on');openNew()});
